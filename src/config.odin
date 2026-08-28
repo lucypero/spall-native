@@ -83,8 +83,8 @@ load_trace :: proc(loader: ^Loader, trace: ^Trace, ui_state: ^UIState, trace_nam
 
 real_pos :: proc(p: ^Parser) -> i64 { return p.pos }
 chunk_pos :: proc(p: ^Parser) -> i64 { return p.pos - p.offset }
-get_chunk :: proc(p: ^Parser, fd: os.Handle, chunk_buffer: []u8) -> (int, bool) {
-	rd_sz, err2 := os.read_at(fd, chunk_buffer, p.pos)
+get_chunk :: proc(p: ^Parser, fd: ^os.File, chunk_buffer: []u8) -> (int, bool) {
+	rd_sz, err2 := os_read_at(fd, chunk_buffer, p.pos)
 	if err2 != nil {
 		return 0, false
 	}
@@ -548,7 +548,7 @@ load_symbols_task :: proc(pool: ^Pool, raw_args: rawptr) {
 load_executable :: proc(trace: ^Trace, file_name: string, base_addr: u64) -> bool {
 	fmt.printf("Loading symbols from %s\n", file_name)
 
-	exec_buffer, ok := os.read_entire_file_from_filename(file_name)
+	exec_buffer, ok := read_entire_file_from_filename(file_name)
 	if !ok {
 		post_error(trace, "Failed to load symbols from %s!", file_name)
 		return false
@@ -578,7 +578,7 @@ load_executable :: proc(trace: ^Trace, file_name: string, base_addr: u64) -> boo
 		}
 
 		debug_file_name := guess_debug_path(file_name)
-		debug_buffer, ok2 := os.read_entire_file_from_filename(debug_file_name)
+		debug_buffer, ok2 := read_entire_file_from_filename(debug_file_name)
 		if !ok2 {
 			post_error(trace, "No debug info found!")
 			return false
@@ -671,7 +671,7 @@ load_spall_file :: proc(loader: ^Loader, trace: ^Trace, file_name: string) {
 	fmt.printf("Loading %s, %M\n", trace.base_name, trace.total_size)
 
 	header_buffer := [0x4000]u8{}
-	rd_sz, err3 := os.read_at(trace_fd, header_buffer[:], 0)
+	rd_sz, err3 := os_read_at(trace_fd, header_buffer[:], 0)
 	if err3 != nil {
 		post_error(trace, "Unable to read %s!", file_name)
 		return

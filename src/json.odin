@@ -832,14 +832,14 @@ process_next_json_event :: proc(trace: ^Trace, jp: ^JSONParser, chunk: []u8) -> 
 	return
 }
 
-json_parse :: proc (trace: ^Trace, fd: os.Handle) -> bool {
+json_parse :: proc (trace: ^Trace, fd: ^os.File) -> bool {
 	p := &trace.parser
 	jp := init_json_parser()
 
 	chunk_buffer := make([]u8, 4 * 1024 * 1024)
 	defer delete(chunk_buffer)
 
-	read_size, err := os.read_at(fd, chunk_buffer, 0)
+	read_size, err := os_read_at(fd, chunk_buffer, 0)
 	if err != nil {
 		post_error(trace, "Unable to read file!")
 		return false
